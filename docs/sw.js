@@ -1,5 +1,5 @@
-const CACHE_NAME = 'sadulur-pos-gh-v7';
-const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './logo.png'];
+const CACHE_NAME = 'sadulur-pos-gh-v8';
+const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)));
