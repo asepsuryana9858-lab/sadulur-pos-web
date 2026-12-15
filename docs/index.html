@@ -5033,7 +5033,7 @@ function applyFilterRiwayat() {
                 const pageH = Math.max(90, contentH + margin * 2);
                 const pdf = new jsPDF({ orientation: 'p', unit: 'mm', format: [pageW, pageH] });
                 pdf.addImage(imgData, 'JPEG', margin, margin, contentW, contentH);
-                return pdf.output('blob');
+                return new Blob([pdf.output('arraybuffer')], { type: 'application/pdf' });
             }
 
             const pdfA4 = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' });
@@ -5051,7 +5051,7 @@ function applyFilterRiwayat() {
                 pdfA4.addImage(imgData, 'JPEG', margin, position, a4W, totalImgH);
                 heightLeft -= a4PageH;
             }
-            return pdfA4.output('blob');
+            return new Blob([pdfA4.output('arraybuffer')], { type: 'application/pdf' });
         }
 
         function buatPngBlobDariCanvas(canvas) {
@@ -5202,10 +5202,9 @@ function applyFilterRiwayat() {
                 if (canNativeFileShare) {
                     Swal.close();
                     try {
+                        // Kirim { files: [file] } tanpa text/title agar WhatsApp Android tidak membuang lampiran file
                         await navigator.share({
-                            files: [file],
-                            title: shareTitle || 'Struk Transaksi',
-                            text: textCaption
+                            files: [file]
                         });
                         window.tempShareFile = null;
                         window.tempShareText = null;
@@ -5220,6 +5219,7 @@ function applyFilterRiwayat() {
                             tampilkanKonfirmasiShareCepat(exportCtx);
                             return;
                         }
+                        exportCtx.autoSavedMessage = `Share langsung gagal (${error.name || 'Error'}). Gunakan tombol Teruskan ke WhatsApp atau Simpan file di bawah.`;
                     }
                 }
 
@@ -5269,15 +5269,14 @@ function applyFilterRiwayat() {
                         btnWa.onclick = async () => {
                             try {
                                 await navigator.share({
-                                    files: [ctx.file],
-                                    title: ctx.shareTitle || 'Struk Transaksi',
-                                    text: ctx.textCaption
+                                    files: [ctx.file]
                                 });
                                 Swal.close();
                             } catch (err) {
                                 if (err && err.name === 'AbortError') return;
+                                ctx.autoSavedMessage = `Share sistem gagal (${err.name || 'Error'}). File otomatis diunduh agar bisa dilampirkan ke WhatsApp.`;
                                 triggerUnduhBlobUrl(ctx.blobUrl, ctx.fileName);
-                                window.open(`https://wa.me/?text=${encodeURIComponent(ctx.textCaption || '')}`, '_blank');
+                                tampilkanPreviewDanShareStruk(ctx);
                             }
                         };
                     }
@@ -5408,14 +5407,15 @@ function applyFilterRiwayat() {
                             if (canNativeFileShare) {
                                 try {
                                     await navigator.share({
-                                        files: [ctx.file],
-                                        title: ctx.shareTitle || 'Struk Transaksi',
-                                        text: ctx.textCaption
+                                        files: [ctx.file]
                                     });
                                     Swal.close();
                                     return;
                                 } catch (error) {
                                     if (error && error.name === 'AbortError') return;
+                                    triggerUnduhBlobUrl(ctx.blobUrl, ctx.fileName);
+                                    showStatus(`Share file gagal (${error.name || 'Error'}). File ${ctx.fileName} sudah diunduh—lampirkan manual di WhatsApp.`);
+                                    return;
                                 }
                             }
 
@@ -5426,7 +5426,7 @@ function applyFilterRiwayat() {
                                 } catch (e) {}
                             }
                             window.open(`https://wa.me/?text=${encodeURIComponent(ctx.textCaption || '')}`, '_blank');
-                            showStatus(`${isPdf ? 'PDF' : 'Gambar'} tersimpan & WhatsApp dibuka. Lampirkan file (${ctx.fileName}) di chat.`);
+                            showStatus(`${isPdf ? 'PDF' : 'Gambar'} diunduh (${ctx.fileName}). Browser ini tidak mendukung kirim file otomatis ke kontak WA—tempel/lampirkan file di chat WA.`);
                         };
                     }
 
@@ -5452,9 +5452,7 @@ function applyFilterRiwayat() {
             const format = window.tempShareFormat || 'jpg';
             try {
                 await navigator.share({
-                    files: [window.tempShareFile],
-                    title: window.tempShareTitle || 'Struk Transaksi',
-                    text: window.tempShareText
+                    files: [window.tempShareFile]
                 });
                 const Toast = Swal.mixin({ toast: true, position: 'top-end', showConfirmButton: false, timer: 2000 });
                 Toast.fire({ icon: 'success', title: 'Menu Berbagi Sistem Terbuka' });
