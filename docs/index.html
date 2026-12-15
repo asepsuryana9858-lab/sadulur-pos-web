@@ -19,7 +19,9 @@
 
   <script>
       if ('serviceWorker' in navigator) {
-          navigator.serviceWorker.register('./sw.js').catch(function() {});
+          navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(function(reg) {
+              if (reg && reg.update) reg.update().catch(function() {});
+          }).catch(function() {});
       }
 
       window.deferredPwaPrompt = null;
@@ -5018,20 +5020,35 @@ function applyFilterRiwayat() {
         }
 
         function tampilkanModalSiapBagikan(isPdf) {
-            const format = isPdf ? 'pdf' : 'jpg';
+            const file = window.tempShareFile;
+            const caption = window.tempShareText || '';
+            if (!file) return;
+
+            if (window.tempShareBlobUrl) {
+                try { URL.revokeObjectURL(window.tempShareBlobUrl); } catch (e) {}
+            }
+            const blobUrl = URL.createObjectURL(file);
+            window.tempShareBlobUrl = blobUrl;
+
             const labelFile = isPdf ? 'Unduh PDF' : 'Simpan JPG';
+            const fileName = file.name || (isPdf ? 'Struk.pdf' : 'Struk.jpg');
+            const waUrl = `https://wa.me/?text=${encodeURIComponent(caption)}`;
+
             Swal.fire({
                 icon: 'success',
                 title: isPdf ? 'PDF Struk Siap!' : 'Gambar Struk Siap!',
                 html: `
-                    <p class="text-xs text-slate-500 mb-4">Klik <b>Bagikan Sekarang</b> untuk kirim lewat menu sistem/WhatsApp, atau <b>${labelFile}</b> langsung.</p>
+                    <p id="share-ready-desc" class="text-xs text-slate-500 mb-4">Pilih <b>Bagikan ke WhatsApp</b> atau langsung <b>${labelFile}</b> ke HP Anda.</p>
                     <div class="flex flex-col gap-2">
                         <button type="button" id="btn-share-native-sync" class="w-full py-3 px-4 bg-[#25D366] hover:bg-[#1da851] text-white rounded-xl font-bold text-sm shadow-md transition flex items-center justify-center gap-2 active:scale-95">
-                            <i class='bx bxl-whatsapp text-xl'></i> Bagikan Sekarang
+                            <i class='bx bxl-whatsapp text-xl'></i> Bagikan ke WhatsApp
                         </button>
-                        <button type="button" id="btn-unduh-langsung-sync" class="w-full py-2.5 px-4 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded-xl font-bold text-sm transition flex items-center justify-center gap-2 active:scale-95">
+                        <a id="btn-unduh-langsung-sync" href="${blobUrl}" download="${fileName}" class="w-full py-2.5 px-4 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded-xl font-bold text-sm transition flex items-center justify-center gap-2 active:scale-95 no-underline">
                             <i class='bx bx-download text-lg'></i> ${labelFile}
-                        </button>
+                        </a>
+                        <a id="btn-buka-wa-teks" href="${waUrl}" target="_blank" rel="noopener" class="hidden w-full py-2.5 px-4 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-xl font-bold text-xs transition items-center justify-center gap-1.5">
+                            <i class='bx bxl-whatsapp text-base'></i> Buka Chat WhatsApp
+                        </a>
                     </div>
                 `,
                 showConfirmButton: false,
@@ -5045,24 +5062,49 @@ function applyFilterRiwayat() {
                 didOpen: () => {
                     const btnShare = document.getElementById('btn-share-native-sync');
                     const btnUnduh = document.getElementById('btn-unduh-langsung-sync');
-                    if (btnShare) {
-                        btnShare.onclick = () => {
-                            // Panggil navigator.share LANGSUNG sinkron saat klik agar user-activation tidak hangus oleh animasi Swal
-                            eksekusiShareNativeZettBot();
-                        };
-                    }
+                    const btnWaTeks = document.getElementById('btn-buka-wa-teks');
+                    const descEl = document.getElementById('share-ready-desc');
+
                     if (btnUnduh) {
                         btnUnduh.onclick = () => {
-                            if (!window.tempShareFile) return;
-                            fallbackDownloadStrukFile(window.tempShareFile, window.tempShareText, format);
+                            if (btnWaTeks) {
+                                btnWaTeks.classList.remove('hidden');
+                                btnWaTeks.classList.add('flex');
+                            }
+                            if (descEl) {
+                                descEl.innerHTML = `File <b>${fileName}</b> sedang diunduh. Setelah tersimpan, klik <b>Buka Chat WhatsApp</b> lalu lampirkan file tersebut.`;
+                            }
+                        };
+                    }
+
+                    if (btnShare) {
+                        btnShare.onclick = async () => {
+                            try {
+                                await navigator.share({ files: [file] });
+                                Swal.close();
+                                const Toast = Swal.mixin({ toast: true, position: 'top-end', showConfirmButton: false, timer: 2000 });
+                                Toast.fire({ icon: 'success', title: 'Menu Berbagi Sistem Terbuka' });
+                            } catch (err) {
+                                if (err && err.name === 'AbortError') return;
+                                // Jika browser (mis. Samsung Internet / Desktop) menolak share PDF langsung, arahkan ke unduh langsung
+                                if (descEl) {
+                                    descEl.innerHTML = `<span class="text-amber-600 font-semibold">Browser ini tidak mendukung kirim ${isPdf ? 'PDF' : 'gambar'} langsung lewat menu Share. Silakan tap <b>${labelFile}</b> di bawah lalu kirim via WhatsApp.</span>`;
+                                }
+                                if (btnUnduh) btnUnduh.classList.add('ring-2', 'ring-blue-400');
+                                if (btnWaTeks) {
+                                    btnWaTeks.classList.remove('hidden');
+                                    btnWaTeks.classList.add('flex');
+                                }
+                            }
                         };
                     }
                 },
                 willClose: () => {
-                    // Dibersihkan oleh handler share/download bila perlu
-                }
-            }).then((result) => {
-                if (result.dismiss === Swal.DismissReason.cancel || result.dismiss === Swal.DismissReason.backdrop || result.dismiss === Swal.DismissReason.esc) {
+                    if (window.tempShareBlobUrl) {
+                        const u = window.tempShareBlobUrl;
+                        window.tempShareBlobUrl = null;
+                        setTimeout(() => { try { URL.revokeObjectURL(u); } catch (e) {} }, 1500);
+                    }
                     window.tempShareFile = null;
                     window.tempShareText = null;
                 }
@@ -5203,33 +5245,38 @@ function applyFilterRiwayat() {
             if (!file) return;
             const blobUrl = URL.createObjectURL(file);
             if (format === 'pdf') {
-                triggerUnduhBlobUrl(blobUrl, file.name || 'Struk.pdf');
+                const fileName = file.name || 'Struk.pdf';
+                const waUrl = `https://wa.me/?text=${encodeURIComponent(textCaption || '')}`;
+                triggerUnduhBlobUrl(blobUrl, fileName);
                 Swal.fire({
                     icon: 'success',
-                    title: 'PDF Struk Diunduh!',
-                    html: `File <b>${file.name}</b> sudah diunduh.<br><br>Kirimkan file PDF tersebut lewat WhatsApp, atau klik tombol di bawah untuk membuka WhatsApp.`,
-                    showDenyButton: true,
-                    showCancelButton: true,
-                    confirmButtonText: '<i class="bx bxl-whatsapp text-xl mr-1"></i> Buka WhatsApp',
-                    denyButtonText: '<i class="bx bx-download mr-1"></i> Unduh Lagi',
-                    cancelButtonText: 'Tutup',
+                    title: 'PDF Struk Siap!',
+                    html: `
+                        <p class="text-sm text-slate-600 dark:text-slate-300 mb-4">File <b>${fileName}</b> sudah disiapkan.<br>Jika tidak otomatis terunduh di browser HP, ketuk tombol <b>Unduh PDF</b> di bawah lalu lampirkan di WhatsApp.</p>
+                        <div class="flex flex-wrap items-center justify-center gap-2">
+                            <a id="btn-fallback-wa-pdf" href="${waUrl}" target="_blank" rel="noopener" class="bg-[#25D366] hover:bg-[#1da851] px-4 py-2.5 rounded-xl font-bold text-white shadow-md transition inline-flex items-center justify-center gap-1.5 no-underline cursor-pointer">
+                                <i class="bx bxl-whatsapp text-xl"></i> Buka WhatsApp
+                            </a>
+                            <a id="btn-fallback-unduh-pdf" href="${blobUrl}" download="${fileName}" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-4 py-2.5 rounded-xl font-bold transition inline-flex items-center justify-center gap-1.5 no-underline cursor-pointer">
+                                <i class="bx bx-download text-lg"></i> Unduh PDF
+                            </a>
+                            <button type="button" id="btn-fallback-tutup-pdf" class="bg-white hover:bg-slate-50 px-4 py-2.5 rounded-xl font-bold text-slate-600 border border-slate-200 transition cursor-pointer">Tutup</button>
+                        </div>
+                    `,
+                    showConfirmButton: false,
+                    showCancelButton: false,
                     customClass: {
-                        popup: 'rounded-3xl',
-                        confirmButton: 'bg-[#25D366] hover:bg-[#1da851] px-4 py-2.5 rounded-xl font-bold text-white shadow-md transition inline-flex items-center justify-center',
-                        denyButton: 'bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-4 py-2.5 rounded-xl font-bold transition ml-2 inline-flex items-center justify-center',
-                        cancelButton: 'bg-white hover:bg-slate-50 px-4 py-2.5 rounded-xl font-bold text-slate-600 border border-slate-200 transition ml-2'
+                        popup: 'rounded-3xl'
                     },
-                    buttonsStyling: false
-                }).then((res) => {
-                    if (res.isConfirmed) {
-                        window.open(`https://wa.me/?text=${encodeURIComponent(textCaption || '')}`, '_blank');
-                    } else if (res.isDenied) {
-                        triggerUnduhBlobUrl(blobUrl, file.name || 'Struk.pdf');
-                        return;
+                    didOpen: () => {
+                        const btnClose = document.getElementById('btn-fallback-tutup-pdf');
+                        if (btnClose) btnClose.onclick = () => Swal.close();
+                    },
+                    willClose: () => {
+                        setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
+                        window.tempShareFile = null;
+                        window.tempShareText = null;
                     }
-                    URL.revokeObjectURL(blobUrl);
-                    window.tempShareFile = null;
-                    window.tempShareText = null;
                 });
             } else {
                 fallbackDownloadImage(blobUrl, textCaption, true, file.name);
