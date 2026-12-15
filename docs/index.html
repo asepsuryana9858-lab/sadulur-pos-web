@@ -4955,22 +4955,35 @@ function applyFilterRiwayat() {
         // =========================================================================
         // EKSEKUTOR KIRIM WA & CETAK (JPG / PDF UNIFIED ENGINE)
         // =========================================================================
+        function sanitizeFileToken(val, fallback = 'Item') {
+            const clean = String(val || fallback).replace(/[^a-zA-Z0-9_-]+/g, '_').replace(/^_+|_+$/g, '');
+            return clean || fallback;
+        }
+
         function pilihFormatDanKirimStruk(htmlContent, baseFileName, shareTitle, textCaption) {
             Swal.fire({
-                title: '<div class="text-lg font-bold text-slate-800 flex items-center justify-center gap-2"><i class="bx bxl-whatsapp text-green-500 text-2xl"></i> Pilih Format Kirim Struk</div>',
+                title: '<div class="text-lg font-bold text-slate-800 flex items-center justify-center gap-2"><i class="bx bxl-whatsapp text-green-500 text-2xl"></i> Kirim / Simpan Struk</div>',
                 html: `
                     <div class="text-left mt-3 space-y-2.5">
-                        <p class="text-xs text-slate-500 text-center mb-3">Pilih format file yang ingin dibuat dan dibagikan.</p>
+                        <p class="text-xs text-slate-500 text-center mb-3">Pilih format untuk langsung diteruskan ke WhatsApp, atau simpan/preview file.</p>
                         <div class="grid grid-cols-2 gap-3">
                             <button type="button" id="btn-pilih-format-jpg" class="p-4 rounded-2xl border-2 border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 transition flex flex-col items-center justify-center gap-1.5 active:scale-95">
-                                <i class='bx bx-image text-3xl text-emerald-600'></i>
-                                <span class="font-bold text-sm text-emerald-700">Gambar (JPG)</span>
-                                <span class="text-[10px] text-emerald-600 font-medium">Ringan & langsung tampil</span>
+                                <i class='bx bxl-whatsapp text-3xl text-[#25D366]'></i>
+                                <span class="font-bold text-sm text-emerald-700">Kirim Gambar</span>
+                                <span class="text-[10px] text-emerald-600 font-medium">Langsung WA (JPG)</span>
                             </button>
                             <button type="button" id="btn-pilih-format-pdf" class="p-4 rounded-2xl border-2 border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 transition flex flex-col items-center justify-center gap-1.5 active:scale-95">
                                 <i class='bx bxs-file-pdf text-3xl text-rose-600'></i>
-                                <span class="font-bold text-sm text-rose-700">Dokumen (PDF)</span>
-                                <span class="text-[10px] text-rose-600 font-medium">Rapi & siap cetak/arsip</span>
+                                <span class="font-bold text-sm text-rose-700">Kirim PDF</span>
+                                <span class="text-[10px] text-rose-600 font-medium">Langsung WA (PDF)</span>
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 pt-1">
+                            <button type="button" id="btn-pilih-simpan-jpg" class="py-2.5 px-3 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-xs transition flex items-center justify-center gap-1.5 active:scale-95">
+                                <i class='bx bx-download text-base'></i> Simpan JPG
+                            </button>
+                            <button type="button" id="btn-pilih-preview-pdf" class="py-2.5 px-3 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs transition flex items-center justify-center gap-1.5 active:scale-95">
+                                <i class='bx bx-show text-base'></i> Preview PDF
                             </button>
                         </div>
                     </div>
@@ -4986,13 +4999,23 @@ function applyFilterRiwayat() {
                 didOpen: () => {
                     const btnJpg = document.getElementById('btn-pilih-format-jpg');
                     const btnPdf = document.getElementById('btn-pilih-format-pdf');
+                    const btnSimpanJpg = document.getElementById('btn-pilih-simpan-jpg');
+                    const btnPreviewPdf = document.getElementById('btn-pilih-preview-pdf');
                     if (btnJpg) btnJpg.onclick = () => {
                         Swal.close();
-                        renderDanKirimStrukFormat('jpg', htmlContent, baseFileName, shareTitle, textCaption);
+                        renderDanKirimStrukFormat('jpg', htmlContent, baseFileName, shareTitle, textCaption, 'share');
                     };
                     if (btnPdf) btnPdf.onclick = () => {
                         Swal.close();
-                        renderDanKirimStrukFormat('pdf', htmlContent, baseFileName, shareTitle, textCaption);
+                        renderDanKirimStrukFormat('pdf', htmlContent, baseFileName, shareTitle, textCaption, 'share');
+                    };
+                    if (btnSimpanJpg) btnSimpanJpg.onclick = () => {
+                        Swal.close();
+                        renderDanKirimStrukFormat('jpg', htmlContent, baseFileName, shareTitle, textCaption, 'save');
+                    };
+                    if (btnPreviewPdf) btnPreviewPdf.onclick = () => {
+                        Swal.close();
+                        renderDanKirimStrukFormat('pdf', htmlContent, baseFileName, shareTitle, textCaption, 'preview');
                     };
                 }
             });
@@ -5065,7 +5088,7 @@ function applyFilterRiwayat() {
             });
         }
 
-        function renderDanKirimStrukFormat(format, htmlContent, baseFileName, shareTitle, textCaption) {
+        async function renderDanKirimStrukFormat(format, htmlContent, baseFileName, shareTitle, textCaption, actionMode = 'share') {
             const isPdf = format === 'pdf';
             if (isPdf && (!window.jspdf || !window.jspdf.jsPDF)) {
                 return Swal.fire('Error', 'Library PDF (jsPDF) belum termuat. Coba muat ulang halaman.', 'error');
@@ -5075,93 +5098,203 @@ function applyFilterRiwayat() {
             }
 
             Swal.fire({
-                title: isPdf ? 'Menyiapkan Preview PDF...' : 'Menyiapkan Gambar Struk...',
-                text: 'Mohon tunggu sebentar.',
+                title: isPdf ? 'Memproses Dokumen PDF...' : 'Memproses Gambar Struk...',
+                text: actionMode === 'share' ? 'Membuka menu WhatsApp...' : 'Mohon tunggu sebentar.',
                 allowOutsideClick: false,
                 didOpen: () => { Swal.showLoading(); }
             });
 
-            setTimeout(async () => {
-                const tempDiv = document.createElement('div');
-                tempDiv.style.position = 'fixed';
-                tempDiv.style.left = '-9999px';
-                tempDiv.style.top = '0';
-                tempDiv.style.width = '600px';
-                tempDiv.style.backgroundColor = 'white';
-                tempDiv.style.color = 'black';
-                tempDiv.style.zIndex = '-1';
-                tempDiv.innerHTML = htmlContent;
-                document.body.appendChild(tempDiv);
+            const tempDiv = document.createElement('div');
+            tempDiv.style.position = 'fixed';
+            tempDiv.style.left = '-9999px';
+            tempDiv.style.top = '0';
+            tempDiv.style.width = '600px';
+            tempDiv.style.backgroundColor = 'white';
+            tempDiv.style.color = 'black';
+            tempDiv.style.zIndex = '-1';
+            tempDiv.innerHTML = htmlContent;
+            document.body.appendChild(tempDiv);
 
-                try {
-                    const imgs = Array.from(tempDiv.querySelectorAll('img'));
-                    await Promise.all(imgs.map((img) => {
-                        if (img.complete) return Promise.resolve();
-                        return new Promise((res) => {
-                            const timer = setTimeout(res, 2500);
-                            img.onload = () => { clearTimeout(timer); res(); };
-                            img.onerror = () => { clearTimeout(timer); res(); };
-                        });
-                    }));
-
-                    const canvas = await html2canvas(tempDiv, {
-                        scale: isPdf ? 1.5 : 1.3,
-                        backgroundColor: '#ffffff',
-                        useCORS: true,
-                        logging: false
-                    });
-
-                    if (document.body.contains(tempDiv)) {
-                        tempDiv.innerHTML = '';
-                        document.body.removeChild(tempDiv);
-                    }
-
-                    const previewDataUrl = canvas.toDataURL('image/jpeg', 0.9);
-                    let file, blob, pngBlob = null;
-
-                    if (isPdf) {
-                        blob = buatPdfBlobDariCanvas(canvas);
-                        file = new File([blob], `${baseFileName}.pdf`, { type: 'application/pdf' });
-                    } else {
-                        blob = await buatJpgBlobDariCanvas(canvas);
-                        if (!blob) throw new Error('Gagal membuat file JPG');
-                        pngBlob = await buatPngBlobDariCanvas(canvas);
-                        file = new File([blob], `${baseFileName}.jpg`, { type: 'image/jpeg' });
-                    }
-
-                    canvas.width = 0;
-                    canvas.height = 0;
-
-                    if (window.__sadulurLastExportUrl) {
-                        try { URL.revokeObjectURL(window.__sadulurLastExportUrl); } catch (e) {}
-                    }
-                    const blobUrl = URL.createObjectURL(blob);
-                    window.__sadulurLastExportUrl = blobUrl;
-                    window.tempShareFile = file;
-                    window.tempShareText = textCaption;
-                    window.tempShareTitle = shareTitle;
-                    window.tempShareFormat = format;
-
-                    tampilkanPreviewDanShareStruk({
-                        format,
-                        file,
-                        blob,
-                        pngBlob,
-                        blobUrl,
-                        previewDataUrl,
-                        fileName: file.name,
-                        shareTitle,
-                        textCaption
-                    });
-                } catch (err) {
-                    console.error('Gagal membuat struk:', err);
-                    if (document.body.contains(tempDiv)) {
-                        tempDiv.innerHTML = '';
-                        document.body.removeChild(tempDiv);
-                    }
-                    Swal.fire('Error', 'Maaf, gagal memproses file struk. Coba ulangi.', 'error');
+            try {
+                const imgs = Array.from(tempDiv.querySelectorAll('img'));
+                const unreadyImgs = imgs.filter((img) => !img.complete);
+                if (unreadyImgs.length > 0) {
+                    await Promise.all(unreadyImgs.map((img) => new Promise((res) => {
+                        const timer = setTimeout(res, 1500);
+                        img.onload = () => { clearTimeout(timer); res(); };
+                        img.onerror = () => { clearTimeout(timer); res(); };
+                    })));
                 }
-            }, 80);
+
+                const canvas = await html2canvas(tempDiv, {
+                    scale: isPdf ? 1.4 : 1.25,
+                    backgroundColor: '#ffffff',
+                    useCORS: true,
+                    logging: false,
+                    ignoreElements: (el) => {
+                        if (!el || el === tempDiv || tempDiv.contains(el) || el.contains(tempDiv)) return false;
+                        return el.tagName === 'MAIN' || el.tagName === 'NAV' || el.tagName === 'HEADER' || el.tagName === 'ASIDE' ||
+                               el.id === 'view-login' || el.id === 'view-register' || el.id === 'batch-action-bar' || el.id === 'draft-catatan-bar' ||
+                               (el.classList && el.classList.contains('swal2-container'));
+                    }
+                });
+
+                if (document.body.contains(tempDiv)) {
+                    tempDiv.innerHTML = '';
+                    document.body.removeChild(tempDiv);
+                }
+
+                const previewDataUrl = canvas.toDataURL('image/jpeg', 0.9);
+                let file, blob, pngBlob = null;
+
+                if (isPdf) {
+                    blob = buatPdfBlobDariCanvas(canvas);
+                    file = new File([blob], `${baseFileName}.pdf`, { type: 'application/pdf' });
+                } else {
+                    blob = await buatJpgBlobDariCanvas(canvas);
+                    if (!blob) throw new Error('Gagal membuat file JPG');
+                    const supportsShareNow = !!(navigator.canShare && navigator.canShare({ files: [new File([blob], `${baseFileName}.jpg`, { type: 'image/jpeg' })] }));
+                    if (actionMode !== 'share' || !supportsShareNow) {
+                        pngBlob = await buatPngBlobDariCanvas(canvas);
+                    }
+                    file = new File([blob], `${baseFileName}.jpg`, { type: 'image/jpeg' });
+                }
+
+                canvas.width = 0;
+                canvas.height = 0;
+
+                if (window.__sadulurLastExportUrl) {
+                    try { URL.revokeObjectURL(window.__sadulurLastExportUrl); } catch (e) {}
+                }
+                const blobUrl = URL.createObjectURL(blob);
+                window.__sadulurLastExportUrl = blobUrl;
+                window.tempShareFile = file;
+                window.tempShareText = textCaption;
+                window.tempShareTitle = shareTitle;
+                window.tempShareFormat = format;
+
+                const exportCtx = {
+                    format,
+                    file,
+                    blob,
+                    pngBlob,
+                    blobUrl,
+                    previewDataUrl,
+                    fileName: file.name,
+                    shareTitle,
+                    textCaption,
+                    autoSavedMessage: ''
+                };
+
+                if (actionMode === 'save') {
+                    triggerUnduhBlobUrl(blobUrl, file.name);
+                    exportCtx.autoSavedMessage = `${isPdf ? 'PDF' : 'Gambar JPG'} berhasil diunduh ke folder Download / Galeri (${file.name}).`;
+                    tampilkanPreviewDanShareStruk(exportCtx);
+                    return;
+                }
+
+                if (actionMode === 'preview') {
+                    tampilkanPreviewDanShareStruk(exportCtx);
+                    return;
+                }
+
+                const canNativeFileShare = !!(navigator.canShare && navigator.canShare({ files: [file] }));
+                if (canNativeFileShare) {
+                    Swal.close();
+                    try {
+                        await navigator.share({
+                            files: [file],
+                            title: shareTitle || 'Struk Transaksi',
+                            text: textCaption
+                        });
+                        window.tempShareFile = null;
+                        window.tempShareText = null;
+                        return;
+                    } catch (error) {
+                        if (error && error.name === 'AbortError') {
+                            window.tempShareFile = null;
+                            window.tempShareText = null;
+                            return;
+                        }
+                        if (error && (error.name === 'NotAllowedError' || (error.message && error.message.toLowerCase().includes('user activation')))) {
+                            tampilkanKonfirmasiShareCepat(exportCtx);
+                            return;
+                        }
+                    }
+                }
+
+                tampilkanPreviewDanShareStruk(exportCtx);
+            } catch (err) {
+                console.error('Gagal membuat struk:', err);
+                if (document.body.contains(tempDiv)) {
+                    tempDiv.innerHTML = '';
+                    document.body.removeChild(tempDiv);
+                }
+                Swal.fire('Error', 'Maaf, gagal memproses file struk. Coba ulangi.', 'error');
+            }
+        }
+
+        function tampilkanKonfirmasiShareCepat(ctx) {
+            const isPdf = ctx.format === 'pdf';
+            Swal.fire({
+                icon: 'success',
+                title: isPdf ? 'PDF Struk Siap Dikirim!' : 'Gambar Struk Siap Dikirim!',
+                showConfirmButton: false,
+                showCancelButton: false,
+                showCloseButton: true,
+                html: `
+                    <p class="text-xs sm:text-sm text-slate-600 mb-4">Ketuk tombol di bawah untuk langsung membuka daftar kontak WhatsApp dengan file <b>${ctx.fileName}</b>.</p>
+                    <div class="flex flex-col gap-2">
+                        <button type="button" id="btn-fast-share-wa" class="w-full py-3 px-4 rounded-xl font-bold text-sm bg-[#25D366] hover:bg-[#1da851] text-white shadow-md transition flex items-center justify-center gap-2 active:scale-95">
+                            <i class='bx bxl-whatsapp text-xl'></i> Teruskan ke WhatsApp
+                        </button>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" id="btn-fast-save-file" class="py-2.5 px-3 rounded-xl font-bold text-xs bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 transition flex items-center justify-center gap-1.5">
+                                <i class='bx bx-download text-base'></i> ${isPdf ? 'Simpan PDF' : 'Simpan Galeri'}
+                            </button>
+                            <button type="button" id="btn-fast-preview-open" class="py-2.5 px-3 rounded-xl font-bold text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition flex items-center justify-center gap-1.5">
+                                <i class='bx bx-show text-base'></i> ${isPdf ? 'Preview PDF' : 'Lihat Preview'}
+                            </button>
+                        </div>
+                    </div>
+                `,
+                customClass: {
+                    popup: 'rounded-3xl p-5 w-full max-w-sm'
+                },
+                didOpen: () => {
+                    const btnWa = document.getElementById('btn-fast-share-wa');
+                    const btnSave = document.getElementById('btn-fast-save-file');
+                    const btnPreview = document.getElementById('btn-fast-preview-open');
+                    if (btnWa) {
+                        btnWa.onclick = async () => {
+                            try {
+                                await navigator.share({
+                                    files: [ctx.file],
+                                    title: ctx.shareTitle || 'Struk Transaksi',
+                                    text: ctx.textCaption
+                                });
+                                Swal.close();
+                            } catch (err) {
+                                if (err && err.name === 'AbortError') return;
+                                triggerUnduhBlobUrl(ctx.blobUrl, ctx.fileName);
+                                window.open(`https://wa.me/?text=${encodeURIComponent(ctx.textCaption || '')}`, '_blank');
+                            }
+                        };
+                    }
+                    if (btnSave) {
+                        btnSave.onclick = () => {
+                            triggerUnduhBlobUrl(ctx.blobUrl, ctx.fileName);
+                            const Toast = Swal.mixin({ toast: true, position: 'top-end', showConfirmButton: false, timer: 2500 });
+                            Toast.fire({ icon: 'success', title: `${isPdf ? 'PDF' : 'Gambar'} tersimpan ke Download!` });
+                        };
+                    }
+                    if (btnPreview) {
+                        btnPreview.onclick = () => {
+                            tampilkanPreviewDanShareStruk(ctx);
+                        };
+                    }
+                }
+            });
         }
 
         function tampilkanPreviewDanShareStruk(ctx) {
@@ -5203,7 +5336,8 @@ function applyFilterRiwayat() {
                             <img src="${ctx.previewDataUrl}" alt="Preview Struk" class="w-full h-auto rounded-xl shadow-md bg-white mx-auto block">
                         </div>
 
-                        <div id="struk-export-status" class="hidden text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 text-center"></div>
+                        <div id="struk-export-status" class="${ctx.autoSavedMessage ? '' : 'hidden '}text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 text-center">${ctx.autoSavedMessage || ''}</div>
+                        ${(!canNativeFileShare) ? '<p class="text-[11px] text-slate-500 text-center">Browser perangkat ini tidak mendukung buka daftar kontak WA langsung dengan file. Simpan file lalu lampirkan di WhatsApp (atau buka lewat Chrome/PWA HP).</p>' : ''}
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
                             <button type="button" id="btn-struk-share-wa" class="sm:col-span-2 py-3 px-4 rounded-xl font-bold text-sm bg-[#25D366] hover:bg-[#1da851] text-white shadow-md transition flex items-center justify-center gap-2 active:scale-95">
@@ -5242,8 +5376,8 @@ function applyFilterRiwayat() {
 
                     if (btnSaveFile) {
                         btnSaveFile.onclick = () => {
-                            triggerUnduhBlobUrl(isPdf ? ctx.blobUrl : ctx.previewDataUrl, ctx.fileName);
-                            showStatus(`${isPdf ? 'PDF' : 'Gambar JPG'} disimpan (${ctx.fileName}).`);
+                            triggerUnduhBlobUrl(ctx.blobUrl, ctx.fileName);
+                            showStatus(`${isPdf ? 'PDF' : 'Gambar JPG'} disimpan ke folder Download / Galeri (${ctx.fileName}).`);
                         };
                     }
 
@@ -5285,7 +5419,7 @@ function applyFilterRiwayat() {
                                 }
                             }
 
-                            triggerUnduhBlobUrl(isPdf ? ctx.blobUrl : ctx.previewDataUrl, ctx.fileName);
+                            triggerUnduhBlobUrl(ctx.blobUrl, ctx.fileName);
                             if (canCopyPng && ctx.pngBlob) {
                                 try {
                                     navigator.clipboard.write([new ClipboardItem({ 'image/png': ctx.pngBlob })]).catch(() => {});
@@ -5308,8 +5442,9 @@ function applyFilterRiwayat() {
             tipeTransaksi = tipeTransaksi || "Penjualan";
             const textCaption = formatTextWa(idNota, pelanggan, items, total, metode, dibayar);
             const notaHtml = generateNotaHtml(idNota, pelanggan, items, total, metode, dibayar, kasir, tipeTransaksi, tanggalTransaksi);
-            const safeNama = String(pelanggan || 'Umum').replace(/\s+/g, '_');
-            const baseFileName = `Struk_${safeNama}_${idNota}`;
+            const safeNama = sanitizeFileToken(pelanggan, 'Umum');
+            const safeId = sanitizeFileToken(idNota, 'DRAFT');
+            const baseFileName = `Struk_${safeNama}_${safeId}`;
             pilihFormatDanKirimStruk(notaHtml, baseFileName, 'Struk Transaksi', textCaption);
         }
 
@@ -5596,7 +5731,7 @@ function applyFilterRiwayat() {
         function prosesWaGabungan() {
             if (currentVendorData.length === 0) return;
             const html = buildHtmlStrukGabungan(currentVendorName, currentVendorData);
-            const safeVendor = String(currentVendorName || 'Vendor').replace(/\s+/g, '_');
+            const safeVendor = sanitizeFileToken(currentVendorName, 'Vendor');
             const textCaption = `Berikut rekap pesanan aktif untuk ${currentVendorName}`;
             pilihFormatDanKirimStruk(html, `Struk_Gabungan_${safeVendor}`, 'Struk Gabungan', textCaption);
         }
