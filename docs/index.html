@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Sayur Sadulur POS</title>
+  <meta name="description" content="Aplikasi Kasir & Nota Transaksi Sayur Sadulur">
   
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -766,18 +767,18 @@ class="fixed inset-0 bg-slate-100 z-[100] hidden items-center justify-center tra
     <p class="text-slate-500 text-center text-sm mb-6 font-medium">Silakan masuk menggunakan akun Anda</p>
     <form onsubmit="handleLogin(event)" class="space-y-4">
       <div>
-        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Username</label>
+        <label for="login-username" class="block text-sm font-semibold text-slate-700 mb-1.5">Username</label>
         <div class="relative">
           <i class='bx bx-user absolute left-3.5 top-1/2 transform -translate-y-1/2 text-slate-400 text-xl'></i>
-          <input type="text" id="login-username" required autocomplete="off" class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-100 focus:border-blue-400 outline-none transition text-sm shadow-sm" placeholder="Masukkan username">
+          <input type="text" id="login-username" required autocomplete="username" class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-100 focus:border-blue-400 outline-none transition text-sm shadow-sm" placeholder="Masukkan username">
         </div>
       </div>
       <div>
-        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Password</label>
+        <label for="login-password" class="block text-sm font-semibold text-slate-700 mb-1.5">Password</label>
         <div class="relative">
           <i class='bx bx-lock-alt absolute left-3.5 top-1/2 transform -translate-y-1/2 text-slate-400 text-xl'></i>
-          <input type="password" id="login-password" required class="w-full pl-10 pr-12 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-100 focus:border-blue-400 outline-none transition text-sm shadow-sm" placeholder="Masukkan password">
-          <button type="button" onclick="togglePasswordVisibility('login-password', this)" tabindex="-1" class="absolute right-3.5 top-1/2 transform -translate-y-1/2 text-slate-400 hover:text-slate-600 focus:outline-none transition-colors">
+          <input type="password" id="login-password" required autocomplete="current-password" class="w-full pl-10 pr-12 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-100 focus:border-blue-400 outline-none transition text-sm shadow-sm" placeholder="Masukkan password">
+          <button type="button" onclick="togglePasswordVisibility('login-password', this)" aria-label="Tampilkan atau sembunyikan password" tabindex="-1" class="absolute right-3.5 top-1/2 transform -translate-y-1/2 text-slate-500 hover:text-slate-700 focus:outline-none transition-colors">
               <i class='bx bx-hide text-xl'></i>
           </button>
         </div>
@@ -800,31 +801,31 @@ class="fixed inset-0 bg-slate-100 z-[100] hidden items-center justify-center tra
     <p class="text-slate-500 text-center text-sm mb-6 font-medium">Lengkapi formulir pendaftaran di bawah ini</p>
     <form onsubmit="handleRegister(event)" class="space-y-4">
       <div>
-        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Nama Lengkap</label>
+        <label for="reg-nama" class="block text-sm font-semibold text-slate-700 mb-1.5">Nama Lengkap</label>
         <div class="relative">
           <i class='bx bx-id-card absolute left-3.5 top-1/2 transform -translate-y-1/2 text-slate-400 text-xl'></i>
-          <input type="text" id="reg-nama" required autocomplete="off" class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-100 focus:border-blue-400 outline-none transition text-sm shadow-sm" placeholder="Nama asli Anda">
+          <input type="text" id="reg-nama" required autocomplete="name" class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-100 focus:border-blue-400 outline-none transition text-sm shadow-sm" placeholder="Nama asli Anda">
         </div>
       </div>
       <div>
-        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Tanggal Lahir</label>
+        <label for="reg-tgl" class="block text-sm font-semibold text-slate-700 mb-1.5">Tanggal Lahir</label>
         <div class="relative">
           <input type="date" id="reg-tgl" required class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-100 focus:border-blue-400 outline-none transition text-sm shadow-sm text-slate-600">
         </div>
       </div>
       <div>
-        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Username (Nama Pengguna)</label>
+        <label for="reg-username" class="block text-sm font-semibold text-slate-700 mb-1.5">Username (Nama Pengguna)</label>
         <div class="relative">
           <i class='bx bx-user absolute left-3.5 top-1/2 transform -translate-y-1/2 text-slate-400 text-xl'></i>
-          <input type="text" id="reg-username" required autocomplete="off" class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-100 focus:border-blue-400 outline-none transition text-sm shadow-sm" placeholder="Pilih username unik">
+          <input type="text" id="reg-username" required autocomplete="username" class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-100 focus:border-blue-400 outline-none transition text-sm shadow-sm" placeholder="Pilih username unik">
         </div>
       </div>
       <div>
-        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Password</label>
+        <label for="reg-password" class="block text-sm font-semibold text-slate-700 mb-1.5">Password</label>
         <div class="relative">
           <i class='bx bx-lock-alt absolute left-3.5 top-1/2 transform -translate-y-1/2 text-slate-400 text-xl'></i>
-          <input type="password" id="reg-password" required class="w-full pl-10 pr-12 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-100 focus:border-blue-400 outline-none transition text-sm shadow-sm" placeholder="Buat password">
-          <button type="button" onclick="togglePasswordVisibility('reg-password', this)" tabindex="-1" class="absolute right-3.5 top-1/2 transform -translate-y-1/2 text-slate-400 hover:text-slate-600 focus:outline-none transition-colors">
+          <input type="password" id="reg-password" required autocomplete="new-password" class="w-full pl-10 pr-12 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-100 focus:border-blue-400 outline-none transition text-sm shadow-sm" placeholder="Buat password">
+          <button type="button" onclick="togglePasswordVisibility('reg-password', this)" aria-label="Tampilkan atau sembunyikan password" tabindex="-1" class="absolute right-3.5 top-1/2 transform -translate-y-1/2 text-slate-500 hover:text-slate-700 focus:outline-none transition-colors">
               <i class='bx bx-hide text-xl'></i>
           </button>
         </div>
@@ -838,7 +839,7 @@ class="fixed inset-0 bg-slate-100 z-[100] hidden items-center justify-center tra
     </div>
   </div>
 
-  <div class="mt-6 text-center text-[10px] text-slate-400 font-bold tracking-widest uppercase">
+  <div class="mt-6 text-center text-[10px] text-slate-500 font-bold tracking-widest uppercase">
     SAYUR SADULUR
   </div>
 </div>
@@ -880,20 +881,23 @@ class="fixed inset-0 bg-slate-100 z-[100] hidden items-center justify-center tra
   <main id="main-content" class="flex-1 h-full overflow-y-auto bg-slate-50/80 relative no-print ml-0 md:ml-[5.5rem] transition-all duration-300 pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-0">
     <header class="bg-white/90 backdrop-blur-md shadow-sm border-b border-slate-100/50 px-4 md:px-6 py-3 md:py-4 flex justify-between items-center sticky top-0 z-30 transition-all duration-300">
       <div class="flex items-center gap-3 md:gap-4">
-        <button onclick="toggleSidebar()" class="hidden md:flex w-10 h-10 rounded-full hover:bg-slate-100 items-center justify-center text-slate-600 transition active:scale-95 shrink-0"><i class='bx bx-menu text-2xl'></i></button>
+        <button onclick="toggleSidebar()" aria-label="Buka atau tutup menu samping" class="hidden md:flex w-10 h-10 rounded-full hover:bg-slate-100 items-center justify-center text-slate-600 transition active:scale-95 shrink-0"><i class='bx bx-menu text-2xl'></i></button>
         <h2 id="pageTitle" class="hidden">Penjualan</h2>
       </div>
       <div class="flex items-center gap-3">
-        <button onclick="bukaPrioritas()" id="btn-warning-prioritas" class="relative w-10 h-10 rounded-full bg-rose-50 flex items-center justify-center text-rose-500 hover:bg-rose-100 transition shrink-0 border border-rose-200 active:scale-95 shadow-sm" title="Daftar Tagihan Prioritas">
+        <button onclick="instalAplikasiHP()" id="btn-header-install-pwa" aria-label="Instal Aplikasi di HP" class="hidden relative w-10 h-10 rounded-full bg-blue-50 items-center justify-center text-blue-600 hover:bg-blue-100 transition shrink-0 border border-blue-200 active:scale-95 shadow-sm" title="Instal Aplikasi di HP">
+            <i class='bx bx-download text-xl'></i>
+        </button>
+        <button onclick="bukaPrioritas()" id="btn-warning-prioritas" aria-label="Daftar Tagihan Prioritas" class="relative w-10 h-10 rounded-full bg-rose-50 flex items-center justify-center text-rose-500 hover:bg-rose-100 transition shrink-0 border border-rose-200 active:scale-95 shadow-sm" title="Daftar Tagihan Prioritas">
             <i class='bx bx-error text-xl'></i><span id="badge-prioritas" class="hidden absolute top-0 right-0 -mt-1 -mr-1 w-5 h-5 bg-red-600 text-white text-[10px] font-bold flex items-center justify-center rounded-full border-2 border-white shadow-sm">0</span>
         </button>
-        <button onclick="bukaNotifikasi()" class="relative w-10 h-10 rounded-full bg-teal-50 flex items-center justify-center text-teal-600 hover:bg-teal-100 transition shrink-0 border border-teal-200 active:scale-95 shadow-sm" title="Notifikasi Pengiriman">
+        <button onclick="bukaNotifikasi()" aria-label="Notifikasi Pengiriman" class="relative w-10 h-10 rounded-full bg-teal-50 flex items-center justify-center text-teal-600 hover:bg-teal-100 transition shrink-0 border border-teal-200 active:scale-95 shadow-sm" title="Notifikasi Pengiriman">
             <i class='bx bx-bell text-xl'></i><span id="badge-notif" class="hidden absolute top-0 right-0 -mt-1 -mr-1 w-5 h-5 bg-red-500 text-white text-[10px] font-bold flex items-center justify-center rounded-full border-2 border-white shadow-sm">0</span>
         </button>
-        <button onclick="switchView('catatan')" id="btn-header-catatan" class="relative w-10 h-10 rounded-full bg-yellow-50 flex items-center justify-center text-yellow-600 hover:bg-yellow-100 transition shrink-0 border border-yellow-200 active:scale-95 shadow-sm" title="Catatan Toko"><i class='bx bx-notepad text-xl'></i></button>
-        <button onclick="switchView('ringkasan')" id="btn-header-ringkasan" class="relative w-10 h-10 rounded-full bg-indigo-50 flex items-center justify-center text-indigo-600 hover:bg-indigo-100 transition shrink-0 border border-indigo-200 active:scale-95 shadow-sm" title="Ringkasan Keuangan"><i class='bx bx-line-chart text-xl'></i></button>
-        <button onclick="switchView('master')" id="btn-header-master" class="relative w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center text-blue-600 hover:bg-blue-100 transition shrink-0 border border-blue-200 active:scale-95 shadow-sm" title="Data Master & Katalog Barang"><i class='bx bx-data text-xl'></i></button>
-        <button id="header-user-profile-btn" onclick="bukaHalamanProfil()" class="md:hidden w-10 h-10 rounded-full bg-blue-600 hover:ring-2 hover:ring-offset-2 hover:ring-blue-400 flex items-center justify-center text-white font-bold text-lg shrink-0 bg-cover bg-center overflow-hidden shadow-sm transition-all focus:outline-none" title="Buka Profil Saya">S</button>
+        <button onclick="switchView('catatan')" id="btn-header-catatan" aria-label="Catatan Toko" class="relative w-10 h-10 rounded-full bg-yellow-50 flex items-center justify-center text-yellow-600 hover:bg-yellow-100 transition shrink-0 border border-yellow-200 active:scale-95 shadow-sm" title="Catatan Toko"><i class='bx bx-notepad text-xl'></i></button>
+        <button onclick="switchView('ringkasan')" id="btn-header-ringkasan" aria-label="Ringkasan Keuangan" class="relative w-10 h-10 rounded-full bg-indigo-50 flex items-center justify-center text-indigo-600 hover:bg-indigo-100 transition shrink-0 border border-indigo-200 active:scale-95 shadow-sm" title="Ringkasan Keuangan"><i class='bx bx-line-chart text-xl'></i></button>
+        <button onclick="switchView('master')" id="btn-header-master" aria-label="Data Master dan Katalog Barang" class="relative w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center text-blue-600 hover:bg-blue-100 transition shrink-0 border border-blue-200 active:scale-95 shadow-sm" title="Data Master & Katalog Barang"><i class='bx bx-data text-xl'></i></button>
+        <button id="header-user-profile-btn" onclick="bukaHalamanProfil()" aria-label="Buka Profil Saya" class="md:hidden w-10 h-10 rounded-full bg-blue-600 hover:ring-2 hover:ring-offset-2 hover:ring-blue-400 flex items-center justify-center text-white font-bold text-lg shrink-0 bg-cover bg-center overflow-hidden shadow-sm transition-all focus:outline-none" title="Buka Profil Saya">S</button>
       </div>
     </header>
 
@@ -1050,8 +1054,8 @@ class="fixed inset-0 bg-slate-100 z-[100] hidden items-center justify-center tra
         
         <div class="w-full lg:w-[70%] xl:w-[75%] relative">
           
-          <label id="label-pelanggan" class="block text-sm font-semibold text-slate-700 mb-2">Nama Pelanggan <span class="text-[10px] text-slate-400 font-normal ml-1">(Penting untuk riwayat)</span></label>
-          <div class="flex flex-col sm:flex-row gap-3 items-stretch">
+          <label for="input-pelanggan" id="label-pelanggan" class="block text-sm font-semibold text-slate-700 mb-2">Nama Pelanggan <span class="text-[10px] text-slate-400 font-normal ml-1">(Penting untuk riwayat)</span></label>
+          <div class="flex flex-col lg:flex-row gap-3 items-stretch">
             <div class="relative flex-1 w-full">
               <input type="text" id="input-pelanggan" oninput="filterSaranPelanggan(this.value); kalkulasiTotal()" onchange="kalkulasiTotal()" onfocus="filterSaranPelanggan(this.value)" onkeydown="handleKeydownSaran(event, document.getElementById('dropdown-pelanggan'))" autocomplete="off" placeholder="Contoh: Budi / Umum" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition shadow-sm relative z-20 h-full">
               <ul id="dropdown-pelanggan" data-focus="-1"
@@ -1090,7 +1094,7 @@ class="fixed inset-0 bg-slate-100 z-[100] hidden items-center justify-center tra
                 <i class='bx bx-paste text-[22px] sm:text-2xl'></i>
             </button>
 
-            <button onclick="bukaScannerProduk('transaksi')" id="btn-scan-produk-atas" tabindex="-1" class="flex-none w-11 h-11 sm:w-12 sm:h-12 rounded-xl text-indigo-600 bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 hover:shadow-md transition-all shadow-sm flex justify-center items-center active:scale-95" title="Scan Barcode / QR Produk (Alt+B)">
+            <button onclick="bukaScannerProduk('transaksi')" id="btn-scan-produk-atas" aria-label="Scan Barcode atau QR Produk" tabindex="-1" class="flex-none w-11 h-11 sm:w-12 sm:h-12 rounded-xl text-indigo-600 bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 hover:shadow-md transition-all shadow-sm flex justify-center items-center active:scale-95" title="Scan Barcode / QR Produk (Alt+B)">
                 <i class='bx bx-barcode-reader text-[22px] sm:text-2xl'></i>
             </button>
 
@@ -1846,13 +1850,13 @@ function applyFilterRiwayat() {
       <p class="text-xs md:text-sm text-slate-500 truncate mt-0.5">Menampilkan pembuatan transaksi baru, pembayaran, dan penghapusan yang perlu diperiksa.</p>
     </div>
     <div class="flex items-center gap-2">
-      <button id="btn-toggle-select-mode" onclick="toggleSelectMode()" class="px-3 h-10 rounded-xl bg-white border border-slate-200 shadow-sm hover:bg-slate-50 flex items-center justify-center text-slate-600 font-semibold text-sm transition shrink-0 active:scale-95 gap-1.5">
+      <button id="btn-toggle-select-mode" aria-label="Pilih beberapa log" onclick="toggleSelectMode()" class="px-3 h-10 rounded-xl bg-white border border-slate-200 shadow-sm hover:bg-slate-50 flex items-center justify-center text-slate-600 font-semibold text-sm transition shrink-0 active:scale-95 gap-1.5">
                         <i class='bx bx-check-double text-xl'></i> <span class="hidden sm:inline">Pilih</span>
                     </button>
-      <button id="btn-select-all-logs" onclick="selectAllLogs(this)" class="hidden px-3 h-10 rounded-xl bg-white border border-slate-200 shadow-sm hover:bg-slate-50 items-center justify-center text-slate-600 font-semibold text-sm transition shrink-0 active:scale-95 gap-1.5">
+      <button id="btn-select-all-logs" aria-label="Pilih semua log" onclick="selectAllLogs(this)" class="hidden px-3 h-10 rounded-xl bg-white border border-slate-200 shadow-sm hover:bg-slate-50 items-center justify-center text-slate-600 font-semibold text-sm transition shrink-0 active:scale-95 gap-1.5">
                         <i class='bx bx-square text-xl'></i> <span class="hidden sm:inline">Semua</span>
                     </button>
-      <button onclick="loadValidasi()" class="w-10 h-10 rounded-full bg-white border border-slate-200 shadow-sm hover:bg-slate-50 flex items-center justify-center text-slate-600 transition shrink-0 active:scale-95">
+      <button onclick="loadValidasi()" aria-label="Muat ulang data validasi" class="w-10 h-10 rounded-full bg-white border border-slate-200 shadow-sm hover:bg-slate-50 flex items-center justify-center text-slate-600 transition shrink-0 active:scale-95">
                         <i class='bx bx-refresh text-xl'></i>
                     </button>
     </div>
@@ -3107,6 +3111,7 @@ function applyFilterRiwayat() {
 
             checkSession(); 
             initDarkMode(); 
+            if (typeof updatePwaStatusUI === 'function') updatePwaStatusUI();
             
             document.addEventListener('change', function(e) {
                 if (e.target && e.target.tagName === 'INPUT' && e.target.type === 'text') {
@@ -3868,18 +3873,7 @@ function applyFilterRiwayat() {
                 else if (viewName === 'validasi') activeLbl = validasiFilterLabel;
                 
                 document.getElementById('current-filter-label').innerText = activeLbl;
-                const btnFilterGlobal = document.querySelector('#global-filter-bar button');
-                if (btnFilterGlobal) {
-                    const isCustomFilter = activeLbl !== 'Semua Waktu' && activeLbl !== 'Hari Ini (Kas)';
-                    btnFilterGlobal.classList.toggle('ring-2', isCustomFilter);
-                    btnFilterGlobal.classList.toggle('ring-orange-200', isCustomFilter);
-                    btnFilterGlobal.classList.toggle('border-orange-300', isCustomFilter);
-                    const lblSpan = btnFilterGlobal.querySelector('span');
-                    if (lblSpan) {
-                        lblSpan.classList.toggle('text-orange-600', isCustomFilter);
-                        lblSpan.classList.toggle('text-blue-600', !isCustomFilter);
-                    }
-                }
+                updateGlobalFilterBarStyle(activeLbl);
             } else {
                 filterBar.classList.add('hidden');
             }
@@ -4026,13 +4020,34 @@ function applyFilterRiwayat() {
         // =========================================================================
         // FUNGSI BARU ZETTBOT: PROFIL & DARK MODE
         // =========================================================================
+        function updateGlobalFilterBarStyle(labelText) {
+            const btnFilterGlobal = document.querySelector('#global-filter-bar button');
+            if (!btnFilterGlobal) return;
+            const isCustomFilter = labelText !== 'Semua Waktu' && labelText !== 'Hari Ini' && labelText !== 'Hari Ini (Kas)';
+            btnFilterGlobal.classList.toggle('ring-2', isCustomFilter);
+            btnFilterGlobal.classList.toggle('ring-orange-200', isCustomFilter);
+            btnFilterGlobal.classList.toggle('border-orange-300', isCustomFilter);
+            const lblSpan = btnFilterGlobal.querySelector('span');
+            if (lblSpan) {
+                lblSpan.classList.toggle('text-orange-600', isCustomFilter);
+                lblSpan.classList.toggle('text-blue-600', !isCustomFilter);
+            }
+        }
+
         function updatePwaStatusUI() {
             const badge = document.getElementById('pwa-status-badge');
             const btnText = document.getElementById('text-install-pwa');
             const btn = document.getElementById('btn-install-pwa');
+            const btnHeaderInstall = document.getElementById('btn-header-install-pwa');
+            const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+            const canNativeInstall = !isStandalone && !!(window.deferredPwaPrompt || window.parentPwaAvailable);
+
+            if (btnHeaderInstall) {
+                btnHeaderInstall.classList.toggle('hidden', !canNativeInstall);
+                btnHeaderInstall.classList.toggle('flex', canNativeInstall);
+            }
             if (!badge || !btnText || !btn) return;
 
-            const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
             if (isStandalone) {
                 badge.textContent = 'Terinstal';
                 badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200';
@@ -4042,7 +4057,7 @@ function applyFilterRiwayat() {
                 return;
             }
 
-            if (window.deferredPwaPrompt || window.parentPwaAvailable) {
+            if (canNativeInstall) {
                 badge.textContent = 'Siap Diinstal';
                 badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200';
                 btnText.textContent = 'Instal Aplikasi Sekarang';
@@ -4933,14 +4948,14 @@ function applyFilterRiwayat() {
                     <div class="text-left mt-3 space-y-2.5">
                         <p class="text-xs text-slate-500 text-center mb-3">Pilih format file yang ingin dibuat dan dibagikan.</p>
                         <div class="grid grid-cols-2 gap-3">
-                            <button type="button" id="btn-pilih-format-jpg" class="p-4 rounded-2xl border-2 border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100 text-emerald-700 transition flex flex-col items-center justify-center gap-1.5 active:scale-95">
-                                <i class='bx bx-image text-3xl'></i>
-                                <span class="font-bold text-sm">Gambar (JPG)</span>
+                            <button type="button" id="btn-pilih-format-jpg" class="p-4 rounded-2xl border-2 border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 transition flex flex-col items-center justify-center gap-1.5 active:scale-95">
+                                <i class='bx bx-image text-3xl text-emerald-600'></i>
+                                <span class="font-bold text-sm text-emerald-700">Gambar (JPG)</span>
                                 <span class="text-[10px] text-emerald-600 font-medium">Ringan & langsung tampil</span>
                             </button>
-                            <button type="button" id="btn-pilih-format-pdf" class="p-4 rounded-2xl border-2 border-rose-200 bg-rose-50/70 hover:bg-rose-100 text-rose-700 transition flex flex-col items-center justify-center gap-1.5 active:scale-95">
-                                <i class='bx bxs-file-pdf text-3xl'></i>
-                                <span class="font-bold text-sm">Dokumen (PDF)</span>
+                            <button type="button" id="btn-pilih-format-pdf" class="p-4 rounded-2xl border-2 border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 transition flex flex-col items-center justify-center gap-1.5 active:scale-95">
+                                <i class='bx bxs-file-pdf text-3xl text-rose-600'></i>
+                                <span class="font-bold text-sm text-rose-700">Dokumen (PDF)</span>
                                 <span class="text-[10px] text-rose-600 font-medium">Rapi & siap cetak/arsip</span>
                             </button>
                         </div>
@@ -5736,6 +5751,11 @@ function applyFilterRiwayat() {
         overflow: visible !important;
         text-overflow: clip !important;
         word-break: break-word !important;
+    }
+    #qr-reader-container video {
+        max-height: 38vh !important;
+        width: 100% !important;
+        object-fit: cover !important;
     }
 </style>
 <script>
@@ -8672,8 +8692,8 @@ function applyFilterRiwayat() {
                 title: `<div class="text-lg font-bold text-slate-800 flex items-center justify-center gap-2"><i class='bx bx-barcode-reader text-indigo-600 text-2xl'></i> ${titleText}</div>`,
                 html: `
                     <div class="text-left mt-2 space-y-3">
-                        <div class="relative rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 shadow-inner">
-                            <div id="qr-reader-container" class="w-full min-h-[230px] flex items-center justify-center text-slate-400 text-xs">Memulai kamera...</div>
+                        <div class="relative rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 shadow-inner max-h-[38vh]">
+                            <div id="qr-reader-container" class="w-full min-h-[190px] max-h-[38vh] overflow-hidden flex items-center justify-center text-slate-400 text-xs">Memulai kamera...</div>
                             <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
                                 <div class="w-[78%] h-[52%] border-2 border-indigo-400/80 rounded-xl shadow-[0_0_0_9999px_rgba(2,6,23,0.22)]"></div>
                             </div>
@@ -9007,6 +9027,25 @@ function applyFilterRiwayat() {
             }
         }
 
+        function updatePreviewHargaQuickScan(val) {
+            const box = document.getElementById('quick-scan-harga-preview');
+            if (!box) return;
+            const num = parseFloat(String(val || '').replace(/,/g, '.')) || 0;
+            if (num <= 0) {
+                box.className = 'text-[11px] font-semibold text-slate-500 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2';
+                box.innerHTML = 'Contoh: ketik <b>20</b> untuk <b>Rp 20.000</b>.';
+                return;
+            }
+            const real = num * 1000;
+            if (num >= 1000) {
+                box.className = 'text-[11px] font-bold text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2';
+                box.innerHTML = `Perhatian: <b>${num}</b> terbaca <b>${formatRupiah(real)}</b>. Jika maksudnya Rp ${formatAngka(num)}, ketik <b>${num / 1000}</b>.`;
+            } else {
+                box.className = 'text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2';
+                box.innerHTML = `Tersimpan sebagai: <b>${formatRupiah(real)}</b>`;
+            }
+        }
+
         function bukaQuickTambahProdukDariScan(kodeAwal) {
             Swal.fire({
                 title: '<div class="text-lg font-bold text-slate-800"><i class="bx bx-box text-blue-500"></i> Daftarkan Produk Baru</div>',
@@ -9023,12 +9062,15 @@ function applyFilterRiwayat() {
                         <div class="grid grid-cols-2 gap-3">
                             <div>
                                 <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Harga Jual (Ribuan)</label>
-                                <input type="number" step="any" id="quick-scan-harga" class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-800" placeholder="Cth: 65">
+                                <input type="number" step="any" id="quick-scan-harga" oninput="updatePreviewHargaQuickScan(this.value)" class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-800" placeholder="Cth: 20 = Rp 20rb">
                             </div>
                             <div>
                                 <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Satuan</label>
                                 <input type="text" id="quick-scan-satuan" value="PCS" class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-800 uppercase">
                             </div>
+                        </div>
+                        <div id="quick-scan-harga-preview" class="text-[11px] font-semibold text-slate-500 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+                            Contoh: ketik <b>20</b> untuk <b>Rp 20.000</b>.
                         </div>
                     </div>
                 `,
@@ -13584,15 +13626,8 @@ function applyFilterRiwayat() {
                     else if (activeViewTab === 'catatan') { if(typeof loadCatatan === 'function') loadCatatan(); }
                     else if (activeViewTab === 'validasi') { if(typeof loadValidasi === 'function') loadValidasi(); }
                     
-                    const btnFilterGlobal = document.querySelector('#global-filter-bar button');
-                    if (btnFilterGlobal) {
-                        if (res.label !== 'Semua Waktu' && res.label !== 'Hari Ini (Kas)') {
-                            btnFilterGlobal.classList.add('ring-2', 'ring-orange-200', 'border-orange-300');
-                            btnFilterGlobal.querySelector('span').classList.replace('text-blue-600', 'text-orange-600');
-                        } else {
-                            btnFilterGlobal.classList.remove('ring-2', 'ring-orange-200', 'border-orange-300');
-                            btnFilterGlobal.querySelector('span').classList.replace('text-orange-600', 'text-blue-600');
-                        }
+                    if (typeof updateGlobalFilterBarStyle === 'function') {
+                        updateGlobalFilterBarStyle(res.label);
                     }
                 }
             });

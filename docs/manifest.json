@@ -1,5 +1,5 @@
 {
-  "id": "./?source=pwa",
+  "id": "./",
   "name": "Sayur Sadulur POS",
   "short_name": "Sadulur POS",
   "description": "Aplikasi Kasir & Nota Transaksi Sayur Sadulur",
@@ -14,13 +14,25 @@
       "src": "./icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
     },
     {
       "src": "./icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
