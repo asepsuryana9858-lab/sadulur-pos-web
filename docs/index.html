@@ -5017,6 +5017,58 @@ function applyFilterRiwayat() {
             return pdfA4.output('blob');
         }
 
+        function tampilkanModalSiapBagikan(isPdf) {
+            const format = isPdf ? 'pdf' : 'jpg';
+            const labelFile = isPdf ? 'Unduh PDF' : 'Simpan JPG';
+            Swal.fire({
+                icon: 'success',
+                title: isPdf ? 'PDF Struk Siap!' : 'Gambar Struk Siap!',
+                html: `
+                    <p class="text-xs text-slate-500 mb-4">Klik <b>Bagikan Sekarang</b> untuk kirim lewat menu sistem/WhatsApp, atau <b>${labelFile}</b> langsung.</p>
+                    <div class="flex flex-col gap-2">
+                        <button type="button" id="btn-share-native-sync" class="w-full py-3 px-4 bg-[#25D366] hover:bg-[#1da851] text-white rounded-xl font-bold text-sm shadow-md transition flex items-center justify-center gap-2 active:scale-95">
+                            <i class='bx bxl-whatsapp text-xl'></i> Bagikan Sekarang
+                        </button>
+                        <button type="button" id="btn-unduh-langsung-sync" class="w-full py-2.5 px-4 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded-xl font-bold text-sm transition flex items-center justify-center gap-2 active:scale-95">
+                            <i class='bx bx-download text-lg'></i> ${labelFile}
+                        </button>
+                    </div>
+                `,
+                showConfirmButton: false,
+                showCancelButton: true,
+                cancelButtonText: 'Tutup',
+                customClass: {
+                    popup: 'rounded-3xl p-4 md:p-6 w-full max-w-sm',
+                    cancelButton: 'w-full py-2.5 bg-white hover:bg-slate-50 px-5 rounded-xl font-bold text-slate-600 border border-slate-200 transition mt-2 text-sm'
+                },
+                buttonsStyling: false,
+                didOpen: () => {
+                    const btnShare = document.getElementById('btn-share-native-sync');
+                    const btnUnduh = document.getElementById('btn-unduh-langsung-sync');
+                    if (btnShare) {
+                        btnShare.onclick = () => {
+                            // Panggil navigator.share LANGSUNG sinkron saat klik agar user-activation tidak hangus oleh animasi Swal
+                            eksekusiShareNativeZettBot();
+                        };
+                    }
+                    if (btnUnduh) {
+                        btnUnduh.onclick = () => {
+                            if (!window.tempShareFile) return;
+                            fallbackDownloadStrukFile(window.tempShareFile, window.tempShareText, format);
+                        };
+                    }
+                },
+                willClose: () => {
+                    // Dibersihkan oleh handler share/download bila perlu
+                }
+            }).then((result) => {
+                if (result.dismiss === Swal.DismissReason.cancel || result.dismiss === Swal.DismissReason.backdrop || result.dismiss === Swal.DismissReason.esc) {
+                    window.tempShareFile = null;
+                    window.tempShareText = null;
+                }
+            });
+        }
+
         function renderDanKirimStrukFormat(format, htmlContent, baseFileName, shareTitle, textCaption) {
             const isPdf = format === 'pdf';
             if (isPdf && (!window.jspdf || !window.jspdf.jsPDF)) {
@@ -5061,35 +5113,13 @@ function applyFilterRiwayat() {
                             Swal.close();
                             try {
                                 await navigator.share({
-                                    files: [window.tempShareFile],
-                                    title: shareTitle,
-                                    text: window.tempShareText
+                                    files: [window.tempShareFile]
                                 });
                                 window.tempShareFile = null;
                                 window.tempShareText = null;
                             } catch (error) {
                                 if (error.name === 'NotAllowedError' || (error.message && error.message.toLowerCase().includes('user activation'))) {
-                                    Swal.fire({
-                                        icon: 'success',
-                                        title: isPdf ? 'PDF Struk Siap!' : 'Gambar Struk Siap!',
-                                        text: 'Browser mengunci aksi otomatis. Klik tombol di bawah untuk melanjutkan ke WhatsApp.',
-                                        showCancelButton: true,
-                                        confirmButtonText: '<i class="bx bxl-whatsapp text-xl mr-1"></i> Bagikan Sekarang',
-                                        cancelButtonText: 'Tutup',
-                                        customClass: {
-                                            popup: 'rounded-3xl',
-                                            confirmButton: 'bg-[#25D366] hover:bg-[#1da851] px-5 py-3 rounded-xl font-bold text-white shadow-md transition flex items-center justify-center',
-                                            cancelButton: 'bg-white hover:bg-slate-50 px-5 py-3 rounded-xl font-bold text-slate-600 border border-slate-200 transition mt-2 md:mt-0 md:ml-2'
-                                        },
-                                        buttonsStyling: false
-                                    }).then((result) => {
-                                        if (result.isConfirmed) {
-                                            eksekusiShareNativeZettBot();
-                                        } else {
-                                            window.tempShareFile = null;
-                                            window.tempShareText = null;
-                                        }
-                                    });
+                                    tampilkanModalSiapBagikan(isPdf);
                                 } else if (error.name !== 'AbortError') {
                                     fallbackDownloadStrukFile(window.tempShareFile, window.tempShareText, format);
                                 } else {
@@ -5121,7 +5151,7 @@ function applyFilterRiwayat() {
                         document.body.removeChild(tempDiv);
                     }
                 });
-            }, 150);
+            }, 50);
         }
 
         function prosesKirimWaGambar(idNota, pelanggan, items, total, metode, dibayar, kasir, tipeTransaksi, tanggalTransaksi) {
@@ -5136,12 +5166,14 @@ function applyFilterRiwayat() {
 
         async function eksekusiShareNativeZettBot() {
             const format = window.tempShareFormat || 'jpg';
+            const file = window.tempShareFile;
+            const caption = window.tempShareText;
+            if (!file) return;
             try {
                 await navigator.share({
-                    files: [window.tempShareFile],
-                    title: window.tempShareTitle || 'Struk Transaksi',
-                    text: window.tempShareText
+                    files: [file]
                 });
+                Swal.close();
                 const Toast = Swal.mixin({ toast: true, position: 'top-end', showConfirmButton: false, timer: 2000 });
                 Toast.fire({ icon: 'success', title: 'Menu Berbagi Sistem Terbuka' });
 
@@ -5149,8 +5181,9 @@ function applyFilterRiwayat() {
                 window.tempShareText = null;
             } catch (error) {
                 if (error.name !== 'AbortError') {
-                    fallbackDownloadStrukFile(window.tempShareFile, window.tempShareText, format);
+                    fallbackDownloadStrukFile(file, caption, format);
                 } else {
+                    Swal.close();
                     window.tempShareFile = null;
                     window.tempShareText = null;
                 }
