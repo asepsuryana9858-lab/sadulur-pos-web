@@ -6435,17 +6435,27 @@ function applyFilterRiwayat() {
                 `;
                 
                 li.onmousedown = () => {
-                    inputEl.value = b.nama.toUpperCase(); 
-                    const row = inputEl.closest('.item-row'); 
-                    
-                    const satuanInput = row.querySelector('.input-satuan');
-                    if (satuanInput && b.satuan) {
-                        satuanInput.value = b.satuan;
+                    inputEl.value = b.nama.toUpperCase();
+                    const row = inputEl.closest('.item-row');
+                    if (row) {
+                        row.setAttribute('data-kode', (b.kode || '').toUpperCase());
+
+                        const satuanInput = row.querySelector('.input-satuan');
+                        if (satuanInput && b.satuan) {
+                            satuanInput.value = b.satuan.toUpperCase();
+                        }
+
+                        const hargaInput = row.querySelector('.input-harga');
+                        if (hargaInput && !row.classList.contains('is-tetap')) {
+                            const hargaVal = getHargaInputUntukBarang(b);
+                            hargaInput.value = hargaVal !== '' ? hargaVal : '';
+                        }
                     }
-                    
-                    kalkulasiTotal(); 
+
+                    kalkulasiTotal();
                     dropdown.classList.add('hidden');
-                    const qtyInput = row.querySelector('.input-qty'); if(qtyInput) setTimeout(() => qtyInput.focus(), 50);
+                    const qtyInput = row ? row.querySelector('.input-qty') : null;
+                    if (qtyInput) setTimeout(() => qtyInput.focus(), 50);
                 };
                 dropdown.appendChild(li);
             });
@@ -6558,10 +6568,16 @@ function applyFilterRiwayat() {
                                 if (input.value.toUpperCase() === payload.namaLama.toUpperCase()) {
                                     input.value = payload.nama.toUpperCase();
                                     const row = input.closest('.item-row');
-                                    const hargaInput = row.querySelector('.input-harga');
-                                    if (hargaInput) {
-                                        kalkulasiTotal();
+                                    const satuanInput = row ? row.querySelector('.input-satuan') : null;
+                                    if (satuanInput && payload.satuan) {
+                                        satuanInput.value = payload.satuan.toUpperCase();
                                     }
+                                    const hargaInput = row ? row.querySelector('.input-harga') : null;
+                                    if (hargaInput && !row.classList.contains('is-tetap')) {
+                                        const hargaVal = getHargaInputUntukBarang(payload);
+                                        hargaInput.value = hargaVal !== '' ? hargaVal : '';
+                                    }
+                                    if (row) kalkulasiTotal();
                                 }
                             });
                             
@@ -8658,7 +8674,7 @@ function applyFilterRiwayat() {
             const tipeRadio = document.querySelector('input[name="tipe_transaksi"]:checked');
             const tipe = tipeRadio ? tipeRadio.value : 'Penjualan';
             const rawNominal = (tipe === 'Pembelian' && item.hargaBeli > 0) ? item.hargaBeli : (item.harga || 0);
-            return rawNominal > 0 ? (rawNominal / 1000) : '';
+            return rawNominal > 0 ? String(rawNominal / 1000) : '';
         }
 
         function isiBarisDenganBarang(row, item, qtyMode = 'set') {

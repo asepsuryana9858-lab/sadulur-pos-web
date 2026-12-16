@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sadulur-pos-gh-v11';
+const CACHE_NAME = 'sadulur-pos-gh-v12';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
